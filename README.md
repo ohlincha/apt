@@ -23,7 +23,7 @@ Signing key: `ohlincha APT repository`, fingerprint `1C30 AEA6 2BEC 6A64 8A56  B
 
 `.github/workflows/publish.yml` runs every hour (and on push or by hand). It lists the releases of the projects in
 `scripts/projects.txt` (`scripts/releases.sh`); when they differ from the published list it downloads their .deb
-files and builds a signed repository with reprepro (`scripts/build.sh`, `conf/distributions`): `*_debian13.deb` go
+files and builds a signed repository with apt-ftparchive (`scripts/build.sh`): `*_debian13.deb` go
 to trixie, `*_ubuntu24.04.deb` to noble, `*_all.deb` to both. The signing key is the `APT_SIGNING_KEY` secret.
 Nothing is stored in this repository but the scripts and the public key; GitHub Pages serves the result.
 
