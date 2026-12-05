@@ -1,0 +1,10 @@
+# GitHub repositories (ohlincha/<name>) whose releases go into the APT repository
+libresorb
+libreuvvis
+libredrop
+libreraman
+libreir
+libretap
+crosstitrate
+victor-dmm
+usb-thermo-logger

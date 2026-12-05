@@ -1,0 +1,19 @@
+Origin: ohlincha
+Label: ohlincha
+Codename: trixie
+Suite: trixie
+Architectures: amd64
+Components: main
+Description: Open software for laboratory instruments (Debian 13)
+SignWith: 1C30AEA62BEC6A648A56BD91B297C790D13FCEC7
+Limit: 3
+
+Origin: ohlincha
+Label: ohlincha
+Codename: noble
+Suite: noble
+Architectures: amd64
+Components: main
+Description: Open software for laboratory instruments (Ubuntu 24.04)
+SignWith: 1C30AEA62BEC6A648A56BD91B297C790D13FCEC7
+Limit: 3

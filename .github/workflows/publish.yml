@@ -1,0 +1,58 @@
+name: Publish APT repository
+
+# Rebuilt from the projects' GitHub releases: every hour (only when a release changed), on push, or by hand.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Releases
+        id: rel
+        run: |
+          scripts/releases.sh > releases.txt
+          cat releases.txt
+          if [ "${{ github.event_name }}" = schedule ] &&
+             curl -fsS "https://ohlincha.github.io/apt/releases.txt" -o deployed.txt &&
+             cmp -s releases.txt deployed.txt; then
+            echo "No new release."
+            echo "same=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Tools and key
+        if: steps.rel.outputs.same != '1'
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq reprepro
+          echo "$APT_SIGNING_KEY" | gpg --batch --import
+      - name: Build
+        if: steps.rel.outputs.same != '1'
+        run: scripts/build.sh releases.txt
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.rel.outputs.same != '1'
+        with:
+          path: public
+      - id: deploy
+        if: steps.rel.outputs.same != '1'
+        uses: actions/deploy-pages@v4
