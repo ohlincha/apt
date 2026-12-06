@@ -43,7 +43,9 @@ jobs:
              cmp -s assets.txt deployed.txt; then
             echo "No new release."
             echo "same=1" >> "$GITHUB_OUTPUT"
-          elif [ "$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=1" -q '.[0].sha')" = "$GITHUB_SHA" ]; then
+          # (index 0 is this run's own deployment, created when the job starts)
+          elif [ "$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=2" -q '.[1].sha')" = "$GITHUB_SHA" ] &&
+               [ "$(git log -1 --format=%s)" != "Repository: new release files" ]; then   # never twice in a row
             # Pages keeps serving the old site when a new deployment has the same commit as the last one:
             # make a new (empty) commit and run again on it
             git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
