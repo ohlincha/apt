@@ -1,9 +1,10 @@
 name: Publish APT repository
 
-# Rebuilt from the projects' GitHub releases: every hour (only when a release changed), on push, or by hand.
+# Rebuilt from the projects' GitHub releases: checked every 10 minutes and rebuilt only when a release or its
+# files changed (so a new release is in the repository within about 10-20 minutes), on push, or by hand.
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '*/10 * * * *'
   push:
     branches: [main]
   workflow_dispatch:
@@ -32,9 +33,13 @@ jobs:
         run: |
           scripts/releases.sh > releases.txt
           cat releases.txt
+          # The release's file names too: a release seen before its .deb files were uploaded is built again.
+          while read -r p t; do
+            gh release view "$t" -R "ohlincha/$p" --json assets -q '.assets[].name' | grep '\.deb$' | sed "s|^|$p $t |"
+          done < releases.txt > assets.txt
           if [ "${{ github.event_name }}" = schedule ] &&
-             curl -fsS "https://ohlincha.github.io/apt/releases.txt" -o deployed.txt &&
-             cmp -s releases.txt deployed.txt; then
+             curl -fsS "https://ohlincha.github.io/apt/assets.txt" -o deployed.txt &&
+             cmp -s assets.txt deployed.txt; then
             echo "No new release."
             echo "same=1" >> "$GITHUB_OUTPUT"
           fi
@@ -48,7 +53,7 @@ jobs:
           echo "$APT_SIGNING_KEY" | gpg --batch --import
       - name: Build
         if: steps.rel.outputs.same != '1'
-        run: scripts/build.sh releases.txt
+        run: scripts/build.sh releases.txt && cp assets.txt public/
       - uses: actions/upload-pages-artifact@v3
         if: steps.rel.outputs.same != '1'
         with:
