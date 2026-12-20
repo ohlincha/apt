@@ -10,3 +10,4 @@ victor-dmm
 usb-thermo-logger
 libreechem
 librexps
+librescope
