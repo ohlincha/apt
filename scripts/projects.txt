@@ -11,3 +11,4 @@ usb-thermo-logger
 libreechem
 librexps
 librescope
+librexrd
