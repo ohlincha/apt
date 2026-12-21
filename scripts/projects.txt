@@ -12,3 +12,4 @@ libreechem
 librexps
 librescope
 librexrd
+librethermal
