@@ -13,3 +13,4 @@ librexps
 librescope
 librexrd
 librethermal
+librecycler
