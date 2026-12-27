@@ -14,3 +14,4 @@ librescope
 librexrd
 librethermal
 librecycler
+librematerials
